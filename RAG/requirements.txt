@@ -1,5 +1,5 @@
-openai>=1.68.0
-python-dotenv>=1.0.0
-pypdf>=5.0.0
-fonttools>=4.0.0
-PyMuPDF>=1.24.0
+openai==3.74.1
+python-dotenv==1.2.4
+pypdf==7.4.2
+fonttools==4.69.1
+PyMuPDF==2.3

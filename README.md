@@ -1,15 +1,18 @@
 # Textbook RAG experiment
 
-Compare three independent conditions using a Class 10 mathematics textbook:
-an OpenAI model alone, text-only RAG, and multimodal RAG.
+Compare standalone model generation with multimodal RAG using a Class 10
+mathematics textbook. The repository also contains a text-only RAG
+implementation as a supplemental condition; it is not part of the reported
+standalone-versus-multimodal comparison.
 
 ## How the comparison works
 
 - **LLM baseline:** sends each question to the model without textbook excerpts.
-- **Text-only RAG:** extracts the PDF text, splits each page into chunks of up to 700
-  words with 100-word overlap, and embeds those chunks. For each question, it
-  retrieves the four most similar chunks by cosine similarity and appends them
-  to the question.
+- **Text-only RAG (supplemental):** extracts the PDF text, splits each page into
+  chunks of up to 700 words with 100-word overlap, and embeds those chunks. For
+  each question, it retrieves the four most similar chunks by cosine similarity
+  and appends them to the question. This implementation is available for
+  additional analysis but is not part of the reported comparison.
 - **Multimodal RAG:** renders complete PDF pages at 180 DPI and uses a vision
   model to describe diagrams, graphs, equations, and labels without repeating
   ordinary paragraphs. It embeds these descriptions alongside the same text
@@ -17,7 +20,8 @@ an OpenAI model alone, text-only RAG, and multimodal RAG.
   separately by cosine similarity, and combines them. It sends at most two
   distinct original page images, only from retrieved visual descriptions.
 
-All three experiments use the same questions, answer model, system prompt
+The standalone, text-only RAG, and multimodal scripts use the same questions,
+answer model, system prompt
 ([`system_prompt.txt`](./system_prompt.txt)), temperature (`0`), and output
 token limit (`1200`). The retrieval conditions additionally provide excerpts
 and PDF page numbers; multimodal RAG also provides images and may retrieve
@@ -28,7 +32,7 @@ automatically score answers or establish that any condition is more accurate.
 ## Setup
 
 From the project root, create and activate a virtual environment and install
-the dependencies for all three experiments:
+the pinned dependencies for all experiment scripts:
 
 ```bash
 python3 -m venv .venv
@@ -49,15 +53,30 @@ Do not commit or share the key. Optional settings in the same file:
 
 | Variable | Default | Used for |
 | --- | --- | --- |
-| `OPENAI_MODEL` | `gpt-4.1-mini` | Answers in all three experiments |
+| `OPENAI_MODEL` | `gpt-4.1-mini` | Answers in all experiment scripts |
 | `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` | RAG retrieval |
 | `OPENAI_VISION_MODEL` | `OPENAI_MODEL` | Page descriptions for multimodal RAG |
 
 Use vision-capable models for both `OPENAI_VISION_MODEL` and `OPENAI_MODEL` when
-running multimodal RAG. All conditions send questions to OpenAI. Retrieval
-conditions send textbook text and retrieved excerpts; multimodal RAG also sends
-page images and visual descriptions. These requests may incur significant
-charges, especially when processing the entire textbook.
+running multimodal RAG. All experiment scripts send questions to OpenAI.
+Retrieval conditions send textbook text and retrieved excerpts; multimodal RAG
+also sends page images and visual descriptions. These requests may incur
+significant charges, especially when processing the entire textbook.
+
+### Reproducibility and historical runs
+
+The current reproducibility environment is the Docker image defined by
+[`Dockerfile`](./Dockerfile): Python 3.13.5 with the exact direct dependency
+versions listed in [`RAG/requirements.txt`](./RAG/requirements.txt). The local
+virtual-environment setup uses the same pinned requirements.
+
+This current environment must not be assumed to be the environment used for
+historical paper runs. The original runs were completed before the Docker image
+and exact dependency pins were added, and their complete interpreter and
+dependency metadata is not recorded here. Existing historical results should
+therefore be described as historical results, not as Docker-reproduced runs.
+Use the current Docker image for new runs whose environment needs to be
+reproduced.
 
 ### Docker
 
