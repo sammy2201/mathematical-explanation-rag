@@ -1,0 +1,82 @@
+[
+  {
+    "id": "Q01",
+    "question": "Prove that the square root of 3 is irrational."
+  },
+  {
+    "id": "Q02",
+    "question": "Explain the difference between the union and intersection of two sets, with an example."
+  },
+  {
+    "id": "Q03",
+    "question": "Find the zeroes of the polynomial x^2 - 5x + 6 and verify the relationship between its zeroes and coefficients."
+  },
+  {
+    "id": "Q04",
+    "question": "Solve the pair of linear equations 2x + y = 7 and x - y = 2. Show the essential steps."
+  },
+  {
+    "id": "Q05",
+    "question": "Explain what a quadratic equation is and identify its general form and coefficients."
+  },
+  {
+    "id": "Q06",
+    "question": "Find the 15th term of the arithmetic progression 3, 7, 11, 15, ..."
+  },
+  {
+    "id": "Q07",
+    "question": "Find the distance between the points (2, 3) and (6, 6). Show the steps."
+  },
+  {
+    "id": "Q08",
+    "question": "State and explain the Basic Proportionality Theorem."
+  },
+  {
+    "id": "Q09",
+    "question": "Explain why the lengths of tangents drawn from an external point to a circle are equal."
+  },
+  {
+    "id": "Q10",
+    "question": "Find the volume of a cylinder with a radius of 7 cm and a height of 10 cm. Use pi = 22/7."
+  },
+  {
+    "id": "Q11",
+    "question": "Prove the trigonometric identity sin^2(theta) + cos^2(theta) = 1."
+  },
+  {
+    "id": "Q12",
+    "question": "A person observes the top of a tower at an angle of elevation of 30 degrees. If the person is 20 metres from the base of the tower, find the height of the tower. Assume the ground is level."
+  },
+  {
+    "id": "Q13",
+    "question": "A fair six-sided die is rolled once. Find the probability of obtaining an even number."
+  },
+  {
+    "id": "Q14",
+    "question": "Calculate the arithmetic mean of the observations 10, 20, 30, 40 and 50. Show the calculation."
+  },
+  {
+    "id": "Q15",
+    "question": "Find the HCF and LCM of 36 and 48 using prime factorisation."
+  },
+  {
+    "id": "Q16",
+    "question": "The sum of two numbers is 25 and their difference is 7. Form a pair of linear equations and solve them to find the numbers."
+  },
+  {
+    "id": "Q17",
+    "question": "Two similar triangles have corresponding sides in the ratio 3:5. If a side of the smaller triangle is 9 cm, find the corresponding side of the larger triangle. Explain your reasoning."
+  },
+  {
+    "id": "Q18",
+    "question": "A circle has a radius of 5 cm. An external point is 13 cm from its centre. Find the length of the tangent drawn from the external point to the circle. Show the steps."
+  },
+  {
+    "id": "Q19",
+    "question": "If tan(theta) = 3/4 and theta is an acute angle, find sin(theta) and cos(theta). Show the steps."
+  },
+  {
+    "id": "Q20",
+    "question": "Find the median of the observations 12, 15, 18, 20, 22, 25 and 30. Show the steps."
+  }
+]
