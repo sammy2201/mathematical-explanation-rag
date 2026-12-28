@@ -11,4 +11,4 @@ RUN python -m pip install --no-cache-dir -r /app/RAG/requirements.txt
 
 COPY . /app
 
-CMD ["python", "RAG/experiment/baseline.py"]
+CMD ["python", "RAG/experiment/multimodal_rag.py", "--help"]

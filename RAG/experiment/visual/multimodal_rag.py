@@ -19,14 +19,14 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from RAG.experiment import baseline
+from RAG.experiment import common
 
 
-PROCESSED_DIR = baseline.DATA_DIR / "processed"
+PROCESSED_DIR = common.DATA_DIR / "processed"
 PAGES_DIR = PROCESSED_DIR / "pages"
 DESCRIPTIONS_FILE = PROCESSED_DIR / "visual_descriptions.jsonl"
 DPI = 180
-VISION_MODEL = os.getenv("OPENAI_VISION_MODEL", baseline.MODEL)
+VISION_MODEL = os.getenv("OPENAI_VISION_MODEL", common.MODEL)
 NO_VISUAL_CONTENT = "NO_VISUAL_CONTENT"
 VISUAL_PROMPT = """Describe only visually meaningful mathematical content on
 this textbook page for retrieval: diagrams, graphs, equations, geometric
@@ -63,7 +63,7 @@ def page_image_path(page_number: int) -> Path:
 
 
 def relative_path(path: Path) -> str:
-    return path.relative_to(baseline.PROJECT_ROOT).as_posix()
+    return path.relative_to(common.PROJECT_ROOT).as_posix()
 
 
 def image_data_url(path: Path) -> str:
@@ -226,7 +226,7 @@ def prepare_pages(
 def build_chunks(
     pages: int, descriptions: list[dict[str, Any]]
 ) -> list[Chunk]:
-    text_chunks = baseline.extract_textbook_chunks(max_pages=pages)
+    text_chunks = common.extract_textbook_chunks(max_pages=pages)
     chunks = [
         Chunk(
             chunk.chunk_id,
@@ -272,7 +272,7 @@ def retrieve(
         if chunk.content_type not in ranked:
             raise ValueError(f"Unknown chunk content type: {chunk.content_type}")
         ranked[chunk.content_type].append(
-            (chunk, baseline.cosine_similarity(query, vector))
+            (chunk, common.cosine_similarity(query, vector))
         )
     return (
         sorted(ranked["text"], key=lambda item: item[1], reverse=True)[:text_top_k]
@@ -294,7 +294,7 @@ def answer_question(
     if max_images < 1:
         raise ValueError("Image limit must be positive.")
     started = time.perf_counter()
-    query_vectors, embedding_tokens = baseline.embed_texts(client, [question["question"]])
+    query_vectors, embedding_tokens = common.embed_texts(client, [question["question"]])
     retrieved = retrieve(query_vectors[0], chunks, embeddings, text_top_k, visual_top_k)
     context = "\n\n".join(
         f"[Page {chunk.page_number}; {chunk.content_type}]\n{chunk.text}"
@@ -318,7 +318,7 @@ def answer_question(
             })
             content.append({
                 "type": "input_image",
-                "image_url": image_data_url(baseline.PROJECT_ROOT / chunk.image_path),
+                "image_url": image_data_url(common.PROJECT_ROOT / chunk.image_path),
                 "detail": "high",
             })
             seen_pages.add(chunk.page_number)
@@ -328,8 +328,8 @@ def answer_question(
             })
 
     response = client.responses.create(
-        model=baseline.MODEL,
-        instructions=baseline.SYSTEM_PROMPT,
+        model=common.MODEL,
+        instructions=common.SYSTEM_PROMPT,
         input=[{"role": "user", "content": content}],
         temperature=0,
         max_output_tokens=1200,
@@ -381,12 +381,12 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    if not baseline.API_KEY:
+    if not common.API_KEY:
         raise ValueError("OPENAI_API_KEY is missing from the root .env file.")
-    if not baseline.TEXTBOOK_FILE.is_file():
-        raise FileNotFoundError(f"Textbook PDF not found: {baseline.TEXTBOOK_FILE}")
+    if not common.TEXTBOOK_FILE.is_file():
+        raise FileNotFoundError(f"Textbook PDF not found: {common.TEXTBOOK_FILE}")
 
-    output_file = baseline.RESULTS_DIR / (
+    output_file = common.RESULTS_DIR / (
         f"multimodal_test_{args.max_pages}_answers.jsonl"
         if args.max_pages
         else "multimodal_answers.jsonl"
@@ -394,9 +394,9 @@ def main() -> None:
     if not args.prepare_only and output_file.exists():
         raise FileExistsError(f"{output_file} already exists. Move or rename it first.")
 
-    pdf_hash = file_hash(baseline.TEXTBOOK_FILE)
-    client = OpenAI(api_key=baseline.API_KEY)
-    with pymupdf.open(str(baseline.TEXTBOOK_FILE)) as document:
+    pdf_hash = file_hash(common.TEXTBOOK_FILE)
+    client = OpenAI(api_key=common.API_KEY)
+    with pymupdf.open(str(common.TEXTBOOK_FILE)) as document:
         page_count = len(document)
         pages = args.max_pages if args.max_pages else page_count
         if pages > page_count:
@@ -407,11 +407,11 @@ def main() -> None:
         print(f"Prepared {pages} pages in {PROCESSED_DIR}.")
         return
 
-    questions = baseline.load_questions()
+    questions = common.load_questions()
     chunks = build_chunks(pages, descriptions)
     print(f"Embedding {len(chunks)} text and visual chunks...", flush=True)
-    embeddings, index_tokens = baseline.embed_texts(client, [chunk.text for chunk in chunks])
-    baseline.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    embeddings, index_tokens = common.embed_texts(client, [chunk.text for chunk in chunks])
+    common.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     failures = 0
     with output_file.open("x", encoding="utf-8") as output:
         for question in questions:
@@ -420,12 +420,12 @@ def main() -> None:
                 "experiment": "multimodal_rag",
                 "question_id": question["id"],
                 "question": question["question"],
-                "model": baseline.MODEL,
+                "model": common.MODEL,
                 "vision_model": VISION_MODEL,
-                "embedding_model": baseline.EMBEDDING_MODEL,
+                "embedding_model": common.EMBEDDING_MODEL,
                 "pdf_sha256": pdf_hash,
                 "system_prompt_sha256": hashlib.sha256(
-                    baseline.SYSTEM_PROMPT.encode("utf-8")
+                    common.SYSTEM_PROMPT.encode("utf-8")
                 ).hexdigest(),
                 "pages_processed": pages,
                 "text_top_k": args.text_top_k,
@@ -449,7 +449,7 @@ def main() -> None:
                 print(f"Error for {question['id']}: {message}", flush=True)
             except (OSError, ValueError) as error:
                 failures += 1
-                message = str(error).replace(baseline.API_KEY, "[REDACTED]")
+                message = str(error).replace(common.API_KEY, "[REDACTED]")
                 record.update({"status": "error", "answer": None, "error": message})
                 print(f"Error for {question['id']}: {message}", flush=True)
             output.write(json.dumps(record, ensure_ascii=False) + "\n")
